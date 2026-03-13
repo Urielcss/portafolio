@@ -1,0 +1,32 @@
+export const certifications = [
+  {
+    id: 1,
+    name: "Desarrollo de Apps Móviles en Google Activate",
+    issuer: "Google",
+    year: "2024",
+    category: "Mobile",
+    credentialId: "",
+    credential: "",
+    logo: "/images/goo-.png",
+  },
+  {
+    id: 2,
+    name: "Power BI",
+    issuer: "Código Facilito",
+    year: "2024",
+    category: "Data Science",
+    credentialId: "04d58daa-cc2f-411d-8cf1-10d7ef09ea3e",
+    credential: "https://drive.google.com/file/d/1ehfzAh7U81P_AAe1jePO-rYRl8sMUEXo/view?usp=drive_link",
+    logo: "/images/ffa.png",
+  },
+  {
+    id: 3,
+    name: "CCNA Routing and Switching Cisco",
+    issuer: "Cisco",
+    year: "2024",
+    category: "Networking",
+    credentialId: "272c57d5-9981-4e9e-8304-0292f21a7983",
+    credential: "https://drive.google.com/file/d/19sQHa2erUiCFvhB-spWW9nIlSk9gfsNV/view?usp=drive_link",
+    logo: "/images/ci.png",
+  },
+];
