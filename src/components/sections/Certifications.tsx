@@ -2,9 +2,42 @@
 
 import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
+import { useEffect, useState } from "react";
 import { FiExternalLink, FiCalendar, FiGrid, FiHash } from "react-icons/fi";
 import Image from "next/image";
 import { certifications } from "@/data/certifications";
+
+// ── Text Scramble Hook ──────────────────────────────────────────
+const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&";
+
+function useScramble(text: string, active: boolean, delay = 0, speed = 35) {
+  const [display, setDisplay] = useState(text);
+  useEffect(() => {
+    if (!active) return;
+    let frame = 0;
+    const timeout = setTimeout(() => {
+      const interval = setInterval(() => {
+        const revealed = Math.floor(frame / 2);
+        setDisplay(
+          text.split("").map((char, i) => {
+            if (char === " ") return " ";
+            if (i < revealed) return char;
+            return CHARS[Math.floor(Math.random() * CHARS.length)];
+          }).join("")
+        );
+        frame++;
+        if (revealed >= text.length) {
+          clearInterval(interval);
+          setDisplay(text);
+        }
+      }, speed);
+      return () => clearInterval(interval);
+    }, delay);
+    return () => clearTimeout(timeout);
+  }, [text, active, delay, speed]);
+  return display;
+}
+// ───────────────────────────────────────────────────────────────
 
 const sectionTitle: React.CSSProperties = {
   background: "linear-gradient(135deg, #3b2dff, #8b2fff, #c084fc)",
@@ -13,7 +46,14 @@ const sectionTitle: React.CSSProperties = {
 };
 
 export default function Certifications() {
-  const { ref, inView } = useInView({ threshold: 0.05, triggerOnce: true });
+  //const { ref, inView } = useInView({ threshold: 0.05, triggerOnce: true });
+  const { ref, inView } = useInView({ 
+  threshold: 0.05, 
+  triggerOnce: true,
+  fallbackInView: true  // ← esto es el fix clave para Netlify/SSR
+});
+
+  const titulo = useScramble("Certificaciones", inView, 0, 35);
 
   return (
     <section
@@ -28,7 +68,7 @@ export default function Certifications() {
           initial={{ opacity: 0, y: 30 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="mb-24"
+          className="mb-24 text-center lg:text-left"
         >
           <p
             className="text-xs font-medium tracking-[4px] mb-3 uppercase"
@@ -40,7 +80,7 @@ export default function Certifications() {
             className="font-syne font-extrabold"
             style={{ ...sectionTitle, fontSize: "clamp(2.5rem, 6vw, 4rem)" }}
           >
-            Certificaciones
+            {titulo}
           </h2>
         </motion.div>
 
@@ -55,11 +95,21 @@ export default function Certifications() {
           {certifications.map((cert, index) => (
             <motion.div
               key={cert.id}
+              className="w-full flex justify-center"
+              style={{ maxWidth: "400px" }}
+              animate={{ y: [0, -7, 0] }}
+              transition={{
+                duration: 3 + index * 0.5,
+                delay: index * 0.3,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+            >
+            <motion.div
+              className="group w-full"
               initial={{ opacity: 0, y: 40 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: 0.1 + index * 0.1 }}
-              className="group w-full"
-              style={{ maxWidth: "400px" }}
             >
               <div
                 className="flex flex-col h-full"
@@ -165,25 +215,16 @@ export default function Certifications() {
 
                   {/* Meta */}
                   <div className="flex flex-col gap-3 mb-7">
-                    <div
-                      className="flex items-center gap-3 text-sm"
-                      style={{ color: "rgba(255,255,255,0.35)" }}
-                    >
+                    <div className="flex items-center gap-3 text-sm" style={{ color: "rgba(255,255,255,0.35)" }}>
                       <FiGrid size={13} style={{ flexShrink: 0 }} />
                       <span>{cert.issuer}</span>
                     </div>
-                    <div
-                      className="flex items-center gap-3 text-sm"
-                      style={{ color: "rgba(255,255,255,0.35)" }}
-                    >
+                    <div className="flex items-center gap-3 text-sm" style={{ color: "rgba(255,255,255,0.35)" }}>
                       <FiCalendar size={13} style={{ flexShrink: 0 }} />
                       <span>{cert.year}</span>
                     </div>
                     {cert.credentialId && (
-                      <div
-                        className="flex items-center gap-3 text-sm"
-                        style={{ color: "rgba(255,255,255,0.25)" }}
-                      >
+                      <div className="flex items-center gap-3 text-sm" style={{ color: "rgba(255,255,255,0.25)" }}>
                         <FiHash size={13} style={{ flexShrink: 0 }} />
                         <span className="font-mono truncate" style={{ maxWidth: "220px" }}>
                           {cert.credentialId}
@@ -193,10 +234,7 @@ export default function Certifications() {
                   </div>
 
                   {/* Separador */}
-                  <div
-                    className="w-full h-px mb-6 mt-auto"
-                    style={{ background: "rgba(255,255,255,0.06)" }}
-                  />
+                  <div className="w-full h-px mb-6 mt-auto" style={{ background: "rgba(255,255,255,0.06)" }} />
 
                   {/* Botón */}
                   {cert.credential ? (
@@ -229,6 +267,7 @@ export default function Certifications() {
                   )}
                 </div>
               </div>
+            </motion.div>
             </motion.div>
           ))}
         </div>

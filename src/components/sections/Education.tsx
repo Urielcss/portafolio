@@ -2,8 +2,41 @@
 
 import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
+import { useEffect, useState } from "react";
 import { FiCalendar, FiGrid } from "react-icons/fi";
 import { education } from "@/data/education";
+
+// ── Text Scramble Hook ──────────────────────────────────────────
+const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&";
+
+function useScramble(text: string, active: boolean, delay = 0, speed = 35) {
+  const [display, setDisplay] = useState(text);
+  useEffect(() => {
+    if (!active) return;
+    let frame = 0;
+    const timeout = setTimeout(() => {
+      const interval = setInterval(() => {
+        const revealed = Math.floor(frame / 2);
+        setDisplay(
+          text.split("").map((char, i) => {
+            if (char === " ") return " ";
+            if (i < revealed) return char;
+            return CHARS[Math.floor(Math.random() * CHARS.length)];
+          }).join("")
+        );
+        frame++;
+        if (revealed >= text.length) {
+          clearInterval(interval);
+          setDisplay(text);
+        }
+      }, speed);
+      return () => clearInterval(interval);
+    }, delay);
+    return () => clearTimeout(timeout);
+  }, [text, active, delay, speed]);
+  return display;
+}
+// ───────────────────────────────────────────────────────────────
 
 const sectionTitle: React.CSSProperties = {
   background: "linear-gradient(135deg, #3b2dff, #8b2fff, #c084fc)",
@@ -12,7 +45,14 @@ const sectionTitle: React.CSSProperties = {
 };
 
 export default function Education() {
-  const { ref, inView } = useInView({ threshold: 0.05, triggerOnce: true });
+  //const { ref, inView } = useInView({ threshold: 0.05, triggerOnce: true });
+  const { ref, inView } = useInView({ 
+  threshold: 0.05, 
+  triggerOnce: true,
+  fallbackInView: true  // ← esto es el fix clave para Netlify/SSR
+});
+
+  const titulo = useScramble("Formación Académica", inView, 0, 35);
 
   return (
     <section
@@ -27,7 +67,7 @@ export default function Education() {
           initial={{ opacity: 0, y: 30 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="mb-24"
+          className="mb-24 text-center lg:text-left"
         >
           <p
             className="text-xs font-medium tracking-[4px] mb-3 uppercase"
@@ -39,7 +79,7 @@ export default function Education() {
             className="font-syne font-extrabold"
             style={{ ...sectionTitle, fontSize: "clamp(2.5rem, 6vw, 4rem)" }}
           >
-            Formación Académica
+            {titulo}
           </h2>
         </motion.div>
 
@@ -55,7 +95,6 @@ export default function Education() {
             >
               {/* Dot + línea */}
               <div className="flex flex-col items-center flex-shrink-0" style={{ width: "40px" }}>
-                {/* Dot */}
                 <div
                   className="animate-pulse flex-shrink-0"
                   style={{
@@ -67,7 +106,6 @@ export default function Education() {
                     marginTop: "24px",
                   }}
                 />
-                {/* Línea vertical hacia abajo */}
                 {index < education.length - 1 && (
                   <div
                     className="flex-1 w-px mt-2"
@@ -119,8 +157,7 @@ export default function Education() {
                       maxWidth: "260px",
                       borderColor: "rgba(255,255,255,0.06)",
                     }}
-                  > 
-                    {/* Badge tipo */}
+                  >
                     <span
                       className="text-xs font-bold tracking-widest px-2.5 py-1 rounded-lg uppercase mb-4 self-start"
                       style={{
@@ -132,7 +169,6 @@ export default function Education() {
                       {edu.type}
                     </span>
 
-                    {/* Título */}
                     <h3
                       className="font-syne font-bold text-white mb-4 group-hover:text-purple-300 transition-colors duration-200"
                       style={{ fontSize: "1rem", lineHeight: "1.5" }}
@@ -140,7 +176,6 @@ export default function Education() {
                       {edu.degree}
                     </h3>
 
-                    {/* Escuela */}
                     <div
                       className="flex items-center gap-2 text-xs mb-2"
                       style={{ color: "rgba(255,255,255,0.4)" }}
@@ -149,7 +184,6 @@ export default function Education() {
                       <span>{edu.school}</span>
                     </div>
 
-                    {/* Período */}
                     <div
                       className="flex items-center gap-2 text-xs"
                       style={{ color: "rgba(255,255,255,0.4)" }}
@@ -174,10 +208,7 @@ export default function Education() {
                           className="w-2 h-2 rounded-full animate-pulse"
                           style={{ background: "#4ade80", flexShrink: 0 }}
                         />
-                        <span
-                          className="text-sm font-medium"
-                          style={{ color: "#4ade80" }}
-                        >
+                        <span className="text-sm font-medium" style={{ color: "#4ade80" }}>
                           {edu.status}
                         </span>
                       </div>
@@ -194,7 +225,7 @@ export default function Education() {
           initial={{ opacity: 0 }}
           animate={inView ? { opacity: 1 } : {}}
           transition={{ duration: 0.6, delay: 0.6 }}
-          className="mt-24 text-center"
+          className="mt-24"
         >
           <div
             className="w-full h-px mb-8"
@@ -202,7 +233,6 @@ export default function Education() {
               background: "linear-gradient(90deg, transparent, rgba(139,47,255,0.3), transparent)",
             }}
           />
-
         </motion.div>
 
       </div>
