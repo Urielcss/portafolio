@@ -68,7 +68,7 @@ export default function Hero() {
 
 <Image
   src="/images/yp.jpg"
-  alt="Uriel Isaí Hernández"
+  alt="Uriel Isai Hernández"
   fill
   className="object-cover"
 />
